@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Transworld Business Advisors of NY</title>
+<link rel="icon" href="symbol.png">
+<style>
+:root { --green: #00461C; --gold: #9D7D4F; --text: #231F20; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #F5F5F3; color: var(--text); font: 17px/1.5 Arial, Helvetica, sans-serif; }
+main { max-width: 520px; margin: 0 auto; padding: 24px 20px 40px; }
+.logo { height: 64px; width: auto; display: block; margin: 0 0 6px -16px; }
+header { border-bottom: 2px solid var(--gold); margin-bottom: 24px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; color: var(--green); }
+p { margin: 0 0 12px; }
+label.o { display: block; background: #fff; border: 1px solid #D6D6D1; border-radius: 8px; padding: 12px 14px; margin: 8px 0; cursor: pointer; }
+label.o input { margin-right: 10px; accent-color: var(--green); }
+.f { display: block; margin: 20px 0 6px; }
+textarea, input[type=text] { width: 100%; font: inherit; padding: 10px; border: 1px solid #8A8A84; border-radius: 8px; background: #fff; color: inherit; }
+button { margin-top: 20px; width: 100%; padding: 14px; font: bold 17px Arial, Helvetica, sans-serif; background: var(--green); color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+button:disabled { opacity: .7; cursor: default; }
+.err { margin-top: 14px; color: #8A1C1C; font-weight: bold; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+<header><img class="logo" src="logo-color.png" alt="Transworld Business Advisors"></header>
+
+<section id="reason" hidden>
+  <h1>Not the right fit?</h1>
+  <p>Thanks for telling us. What is the main reason?</p>
+  <form>
+    <label class="o"><input type="radio" name="r" value="Asking Price Too High" required>Asking price too high</label>
+    <label class="o"><input type="radio" name="r" value="Business Too Small">Business too small</label>
+    <label class="o"><input type="radio" name="r" value="Financial Performance Concerns">Financial performance concerns</label>
+    <label class="o"><input type="radio" name="r" value="Owner Dependence">Owner dependence</label>
+    <label class="o"><input type="radio" name="r" value="Industry Mismatch">Industry mismatch</label>
+    <label class="o"><input type="radio" name="r" value="Insufficient Capital or Financing">Insufficient capital or financing</label>
+    <label class="o"><input type="radio" name="r" value="Timing">Timing</label>
+    <label class="o"><input type="radio" name="r" value="Location">Location</label>
+    <label class="o"><input type="radio" name="r" value="Other">Other</label>
+    <label class="f" for="n">If other, please tell us:</label>
+    <input type="text" id="n" name="n" maxlength="300">
+    <label class="f" for="w">Optional: What are you looking for instead?</label>
+    <textarea id="w" name="w" rows="3" maxlength="600"></textarea>
+    <button type="submit">Send</button>
+    <p class="err" role="alert" hidden></p>
+  </form>
+</section>
+
+<section id="unsub" hidden>
+  <h1>Unsubscribe from emails?</h1>
+  <p>All future emails from Sam Curcio, Transworld Business Advisors of NY, will be blocked. You won't get emails from us about any future inquiries or listings.</p>
+  <form>
+    <input type="hidden" name="u" value="yes">
+    <button type="submit">Unsubscribe</button>
+    <p class="err" role="alert" hidden></p>
+  </form>
+</section>
+
+<section id="thanks" hidden tabindex="-1"><h1>Thank you.</h1><p>We won't follow up on this business again.</p></section>
+<section id="gone" hidden tabindex="-1"><h1>You are unsubscribed from emails.</h1><p>All future emails are blocked. You won't get emails from us about any future inquiries or listings.</p></section>
+<section id="broken" hidden><h1>This link is incomplete</h1><p>Please open it again from our email, or just reply to that email and tell us.</p></section>
+<noscript><h1>Please reply to our email</h1><p>This page needs JavaScript. You can also reply to our email and tell us, and we will take care of it.</p></noscript>
+</main>
+<script>
+// Buyer page linked from our emails: "This one is not for me" and Unsubscribe.
+// ?d=<deal id> shows the reasons, ?d=<deal id>&u=ask asks to confirm the unsubscribe.
+// Nothing is sent until the buyer presses the button, so link scanners change nothing.
+var HOOK = 'https://hook.us1.make.com/lj0mk2rqde479xxyynfykazr53sbyzws';
+var q = new URLSearchParams(location.search), d = q.get('d') || '';
+function show(id) {
+  ['reason', 'unsub', 'thanks', 'gone', 'broken'].forEach(function (s) { document.getElementById(s).hidden = s !== id; });
+  window.scrollTo(0, 0);
+  if (id === 'thanks' || id === 'gone') document.getElementById(id).focus();
+}
+function wire(id, after) {
+  var form = document.querySelector('#' + id + ' form'), button = form.querySelector('button'), err = form.querySelector('.err');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = new URLSearchParams({ d: d });
+    new FormData(form).forEach(function (v, k) { if (String(v).trim()) p.set(k, String(v).trim()); });
+    button.disabled = true; err.hidden = true;
+    fetch(HOOK + '?' + p).then(function (r) { if (!r.ok) throw new Error(r.status); show(after); }).catch(function () {
+      button.disabled = false;
+      err.textContent = 'That did not go through. Please try again, or just reply to our email.';
+      err.hidden = false;
+    });
+  });
+}
+wire('reason', 'thanks'); wire('unsub', 'gone');
+show(!/^[0-9]{15,22}$/.test(d) ? 'broken' : q.get('u') ? 'unsub' : 'reason');
+</script>
+</body>
+</html>

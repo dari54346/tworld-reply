@@ -21,6 +21,7 @@ label.o input { margin-right: 10px; accent-color: var(--green); }
 .f { display: block; margin: 20px 0 6px; }
 textarea, input[type=text] { width: 100%; font: inherit; padding: 10px; border: 1px solid #8A8A84; border-radius: 8px; background: #fff; color: inherit; }
 button { margin-top: 20px; width: 100%; padding: 14px; font: bold 17px Arial, Helvetica, sans-serif; background: var(--green); color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+button.back { margin-top: 12px; background: #fff; color: var(--green); border: 2px solid var(--green); }
 button:disabled { opacity: .7; cursor: default; }
 .err { margin-top: 14px; color: #8A1C1C; font-weight: bold; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -59,11 +60,13 @@ button:disabled { opacity: .7; cursor: default; }
   <form>
     <input type="hidden" name="u" value="yes">
     <button type="submit">Unsubscribe</button>
+    <button type="button" class="back" id="keep">Go back, keep my emails</button>
     <p class="err" role="alert" hidden></p>
   </form>
 </section>
 
 <section id="thanks" hidden tabindex="-1"><h1>Thank you.</h1><p>We won't follow up on this business again.</p></section>
+<section id="kept" hidden tabindex="-1"><h1>You are still subscribed.</h1><p>Nothing changed. You can close this page and go back to our email.</p></section>
 <section id="gone" hidden tabindex="-1"><h1>You are unsubscribed from emails.</h1><p>All future emails are blocked. You won't get emails from us about any future inquiries or listings.</p></section>
 <section id="broken" hidden><h1>This link is incomplete</h1><p>Please open it again from our email, or just reply to that email and tell us.</p></section>
 <noscript><h1>Please reply to our email</h1><p>This page needs JavaScript. You can also reply to our email and tell us, and we will take care of it.</p></noscript>
@@ -75,9 +78,9 @@ button:disabled { opacity: .7; cursor: default; }
 var HOOK = 'https://hook.us1.make.com/lj0mk2rqde479xxyynfykazr53sbyzws';
 var q = new URLSearchParams(location.search), d = q.get('d') || '';
 function show(id) {
-  ['reason', 'unsub', 'thanks', 'gone', 'broken'].forEach(function (s) { document.getElementById(s).hidden = s !== id; });
+  ['reason', 'unsub', 'thanks', 'kept', 'gone', 'broken'].forEach(function (s) { document.getElementById(s).hidden = s !== id; });
   window.scrollTo(0, 0);
-  if (id === 'thanks' || id === 'gone') document.getElementById(id).focus();
+  if (id === 'thanks' || id === 'kept' || id === 'gone') document.getElementById(id).focus();
 }
 function wire(id, after) {
   var form = document.querySelector('#' + id + ' form'), button = form.querySelector('button'), err = form.querySelector('.err');
@@ -94,6 +97,8 @@ function wire(id, after) {
   });
 }
 wire('reason', 'thanks'); wire('unsub', 'gone');
+// Changed their mind: nothing is sent, they stay subscribed.
+document.getElementById('keep').addEventListener('click', function () { show('kept'); });
 show(!/^[0-9]{15,22}$/.test(d) ? 'broken' : q.get('u') ? 'unsub' : 'reason');
 </script>
 </body>
